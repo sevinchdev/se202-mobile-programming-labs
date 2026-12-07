@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart' show timeDilation;
+import 'demos/implicit_demo.dart';
+import 'demos/tween_demo.dart';
 void main() {
   timeDilation = 5.0;                                          // try 5.0: everything runs 5x slower
   runApp(const MotionLabApp());
@@ -21,8 +23,8 @@ class Demo {
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
   static final demos = <Demo>[
-    Demo('1 · Tween', (_) => const Placeholder()),             // replaced part by part
-    Demo('4 · Implicit', (_) => const Placeholder()),
+    Demo('1 · Tween', (_) => const TweenDemo()),
+    Demo('4 · Implicit', (_) => const ImplicitDemo()),
   ];
   @override
   Widget build(BuildContext context) => Scaffold(
