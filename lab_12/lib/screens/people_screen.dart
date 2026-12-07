@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubit/people_cubit.dart';
 import '../widgets/person_tile.dart';
 import 'person_details_screen.dart';
+import 'settings_screen.dart';
 
 class PeopleScreen extends StatelessWidget {
   const PeopleScreen({super.key});
@@ -11,7 +12,18 @@ class PeopleScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('People Book')),
+      appBar: AppBar(
+        title: const Text('People Book'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: 'Settings',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
+          ),
+        ],
+      ),
       body: BlocBuilder<PeopleCubit, PeopleState>(
         builder: (context, state) {
           return switch (state) {

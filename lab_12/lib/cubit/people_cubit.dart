@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/people_api.dart';
+import '../data/settings_store.dart';
 import '../models/person.dart';
 
 sealed class PeopleState {
@@ -31,14 +32,21 @@ final class PeopleLoaded extends PeopleState {
 }
 
 class PeopleCubit extends Cubit<PeopleState> {
-  PeopleCubit(this._api) : super(const PeopleLoading());
+  PeopleCubit(this._api, this._settings) : super(const PeopleLoading());
 
   final PeopleApi _api;
+  final SettingsStore _settings;
 
-  Future<void> load({String seed = 'lab12'}) async {
+  /// Uses the saved seed, page size and nationalities.
+  /// Retry calls this, so it keeps the same seed.
+  Future<void> load() async {
     emit(const PeopleLoading());
     try {
-      final page = await _api.getPeople(seed: seed);
+      final page = await _api.getPeople(
+        seed: _settings.seed,
+        results: _settings.pageSize,
+        nats: _settings.nationalities,
+      );
       if (isClosed) return;
       emit(PeopleLoaded(page.people, seed: page.seed, page: page.page));
     } on ApiException catch (e) {
@@ -58,8 +66,12 @@ class PeopleCubit extends Cubit<PeopleState> {
     ));
 
     try {
-      final next =
-          await _api.getPeople(seed: current.seed, page: current.page + 1);
+      final next = await _api.getPeople(
+        seed: current.seed,
+        page: current.page + 1,
+        results: _settings.pageSize,
+        nats: _settings.nationalities,
+      );
       if (isClosed) return;
       emit(PeopleLoaded(
         [...current.people, ...next.people],
@@ -77,6 +89,9 @@ class PeopleCubit extends Cubit<PeopleState> {
     }
   }
 
-  Future<void> refresh() =>
-      load(seed: DateTime.now().millisecondsSinceEpoch.toString());
+  /// New seed, saved first, so the next app start shows the same new people.
+  Future<void> refresh() async {
+    await _settings.setSeed(DateTime.now().millisecondsSinceEpoch.toString());
+    await load();
+  }
 }

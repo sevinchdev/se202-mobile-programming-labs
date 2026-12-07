@@ -64,3 +64,21 @@ The seed is the identity of a list. Retry means "the last attempt failed, try th
 
 **Q2. Lab 11 needed a second request for details and this lab does not. What explains it?**
 In Lab 11 the DummyJSON list returned a shorter version of each item, so full details needed a second request by id. In this lab the randomuser.me list already returns the full record of every person (name, location, dob, picture, and more). The details screen only needs the `Person` object that is already in memory, so we pass it through the constructor. This API also has no endpoint that returns one person by id, so a second request would not be possible anyway.
+
+
+## Part 4
+Q1. shared_preferences or not?
+
+Theme: yes. One small bool, read at startup, no queries needed.
+Login token: no. Prefs are plain text and unencrypted. Use secure storage (Keychain/Keystore).
+500 favourite people: no. They are structured records that need sorting, searching and deleting one row at a time. That is a job for SQLite.
+Last seed: yes. One small string that must survive a restart.
+
+Q2. Misspelled key in one getter
+The compiler does not complain, because a key is just a string. The getter reads a key that was never written, gets null and returns its default. The user sees a setting that is not remembered after a restart, with no error. Constants make a typo a compile error.
+
+Q3. Stored file
+Check on your device. On Android it is an XML file at /data/data/<package>/shared_prefs/FlutterSharedPreferences.xml. The keys are plain text with a flutter. prefix, such as flutter.dark_mode and flutter.page_size.
+
+Q4. Uninstall and reinstall
+Check on your device. The settings are gone: light theme, page size 20, no nationalities, and a new seed, so different people. Uninstalling deletes the app's private data.
