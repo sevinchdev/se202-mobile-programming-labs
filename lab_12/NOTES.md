@@ -45,3 +45,22 @@ info only contains seed, results, page and version. The server never says how ma
 people exist, so the app cannot tell when it has reached the last page. A Load more
 button can only ask for the next page; it cannot hide itself when everything is loaded,
 as in Lab 11. The state has to carry the seed and the page number instead of a total.
+
+## Part 2: Models and API service
+
+**Q1. latitude arrives as "-69.8246". What happens with `as double`? What is the right call?**
+`as double` does not convert. It only asserts the type, and a `String` is not a `double`, so it throws a `TypeError` at runtime. The right call is to convert explicitly: `double.parse(value.toString())`. `toString()` first makes it work whether the API sends a string or a number.
+
+**Q2. Why is ignoring every key you do not need the right default?**
+- **Security and privacy:** the response contains `login.password` and hashes. If the model never reads them, they are never held in memory, logged, or written to the database in Part 5.
+- **Robustness:** if the API adds, renames or removes a field we do not use, our app keeps working.
+- **Simplicity:** less code to write, test and maintain.
+The principle is to take only the data you need.
+
+## Part 3: Cubit for the people list
+
+**Q1. Retry keeps the seed and pull to refresh changes it. Why is each right?**
+The seed is the identity of a list. Retry means "the last attempt failed, try the same thing again". The same seed gives the same list, so the user gets what they were trying to load. Refresh means "show me something new", so a new seed (the current time in milliseconds) gives a different list. Same intent means the same seed. New intent means a new seed.
+
+**Q2. Lab 11 needed a second request for details and this lab does not. What explains it?**
+In Lab 11 the DummyJSON list returned a shorter version of each item, so full details needed a second request by id. In this lab the randomuser.me list already returns the full record of every person (name, location, dob, picture, and more). The details screen only needs the `Person` object that is already in memory, so we pass it through the constructor. This API also has no endpoint that returns one person by id, so a second request would not be possible anyway.
