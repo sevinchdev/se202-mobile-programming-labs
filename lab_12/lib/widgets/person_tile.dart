@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../cubit/favourites_cubit.dart';
 import '../models/person.dart';
 
 class PersonTile extends StatelessWidget {
@@ -28,6 +30,15 @@ class PersonTile extends StatelessWidget {
       ),
       title: Text(person.fullName),
       subtitle: Text('${person.city}, ${person.country} · ${person.nat}'),
+      trailing: BlocSelector<FavouritesCubit, FavouritesState, bool>(
+        selector: (s) => s.uuids.contains(person.uuid),
+        builder: (context, isFavourite) => IconButton(
+          icon: Icon(isFavourite ? Icons.star : Icons.star_border),
+          color: isFavourite ? Colors.amber : null,
+          tooltip: isFavourite ? 'Remove from favourites' : 'Add to favourites',
+          onPressed: () => context.read<FavouritesCubit>().toggle(person),
+        ),
+      ),
     );
   }
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../cubit/favourites_cubit.dart';
 import '../models/person.dart';
 
 class PersonDetailsScreen extends StatelessWidget {
@@ -13,7 +15,22 @@ class PersonDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(person.fullName)),
+      appBar: AppBar(
+        title: Text(person.fullName),
+        actions: [
+          BlocSelector<FavouritesCubit, FavouritesState, bool>(
+            selector: (s) => s.uuids.contains(person.uuid),
+            builder: (context, isFavourite) => IconButton(
+              icon: Icon(isFavourite ? Icons.star : Icons.star_border),
+              color: isFavourite ? Colors.amber : null,
+              tooltip:
+                  isFavourite ? 'Remove from favourites' : 'Add to favourites',
+              onPressed: () =>
+                  context.read<FavouritesCubit>().toggle(person),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -58,8 +75,73 @@ class PersonDetailsScreen extends StatelessWidget {
             label: 'Coordinates',
             value: '${person.latitude}, ${person.longitude}',
           ),
+          BlocBuilder<FavouritesCubit, FavouritesState>(
+            builder: (context, s) {
+              if (!s.uuids.contains(person.uuid)) {
+                return const SizedBox.shrink();
+              }
+              final note = s.notes[person.uuid];
+              return ListTile(
+                leading: const Icon(Icons.edit_note),
+                title: const Text('Note'),
+                subtitle: Text(note ?? 'Tap to add a note'),
+                onTap: () => _editNote(context, note ?? ''),
+              );
+            },
+          ),
         ],
       ),
+    );
+  }
+
+  Future<void> _editNote(BuildContext context, String current) async {
+    final cubit = context.read<FavouritesCubit>();
+    final text = await showDialog<String>(
+      context: context,
+      builder: (_) => _NoteDialog(initial: current),
+    );
+    if (text != null) await cubit.updateNote(person.uuid, text);
+  }
+}
+
+class _NoteDialog extends StatefulWidget {
+  const _NoteDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_NoteDialog> createState() => _NoteDialogState();
+}
+
+class _NoteDialogState extends State<_NoteDialog> {
+  late final _controller = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Note'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        maxLines: 3,
+        decoration: const InputDecoration(hintText: 'Write a short note'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text),
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }
