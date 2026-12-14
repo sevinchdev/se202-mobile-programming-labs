@@ -87,3 +87,33 @@ Changed: key type GlobalKey<AnimatedGridState>, AnimatedList -> AnimatedGrid,
 added a gridDelegate with 2 columns, and SizeTransition -> ScaleTransition.
 Grid cells have a fixed size, so a height shrink does not move the other
 cells smoothly. insertItem and removeItem stayed the same.
+
+
+## Part 5 – Custom and designer-made animations
+
+**Q1. Remove `super(repaint: progress)`. What stops moving? Why does `shouldRepaint` = true not fix it?**
+The wave freezes (the dots too, in my version). `repaint: progress` makes the
+painter repaint on every tick of the animation without rebuilding any widget.
+Without it, nothing tells the painter that the value changed. `shouldRepaint`
+is only called when the widget is rebuilt with a new painter object. Frames
+from the controller never go through it, so returning true does not help.
+
+**Q2. Find `fr`, `ip`, `op` in the Lottie JSON. Length in seconds vs `composition.duration`.**
+My heart.json has fr = 30, ip = 0, op = 30. Length = (op - ip) / fr =
+(30 - 0) / 30 = 1 second. composition.duration is also 1 second, because
+Lottie computes it from these same three values.
+
+**Q3. One thing a Rive state machine can do that a Lottie file cannot.**
+A Rive state machine has inputs (bool, number, trigger) and transitions
+between states, so the animation reacts to the app at runtime. For example,
+my button fires a trigger and the vehicle bumps. A Lottie file is a fixed
+timeline that Flutter can only play, pause, reverse or scrub.
+
+**Q4. When is a CustomPainter better than a Lottie file?**
+- Drawing from data: a progress ring or chart takes any double, while a
+  Lottie file would need a separate file for every value.
+- Theme colours: a painter can use Theme colours and dark mode directly,
+  while colours in a Lottie file are fixed unless overridden.
+- File size and dependencies: a few lines of code add no asset or package.
+- Lottie or Rive is better when a designer made complex artwork that would
+  take hundreds of lines to paint by hand.

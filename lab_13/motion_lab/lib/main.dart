@@ -11,6 +11,9 @@ import 'demos/hero_demo.dart';
 import 'demos/onboarding_demo.dart';
 import 'demos/precanned_demo.dart';
 import 'demos/shopping_list_demo.dart';
+import 'demos/custom_demo.dart';
+import 'demos/designer_demo.dart';
+
 void main() {
   timeDilation = 5.0;                                          // try 5.0: everything runs 5x slower
   runApp(const MotionLabApp());
@@ -43,6 +46,8 @@ class HomeScreen extends StatelessWidget {
   Demo('9 · Staggered list', (_) => const StaggeredListDemo()),
   Demo('10 · Animated list', (_) => const AnimatedListDemo()),
   Demo('10 · Shopping list', (_) => const ShoppingListDemo()),
+  Demo('6 · Custom', (_) => const CustomDemo()),
+  Demo('7 · Lottie / Rive', (_) => const DesignerDemo()),
 ];
   @override
   Widget build(BuildContext context) => Scaffold(
