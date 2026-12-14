@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motion_lab/demos/implicit_demo.dart';
+import 'package:motion_lab/demos/explicit_demo.dart';
+import 'package:motion_lab/demos/staggered_demo.dart';
 
 void main() {
   testWidgets('box grows during the animation and ends at 220', (tester) async {
@@ -25,5 +27,20 @@ void main() {
       matching: find.byType(FadeTransition),
     ));
     expect(fade.opacity.value, 1.0);
+  });
+
+    testWidgets('explicit demo shows 50 % after one second', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: ExplicitDemo()));
+    await tester.tap(find.text('Forward'));
+    await tester.pump(); // first frame, the ticker starts
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('50 %'), findsOneWidget);
+  });
+
+  testWidgets('staggered box ends 200 wide', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: StaggeredDemo()));
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byKey(const Key('box'))).width, 200);
   });
 }

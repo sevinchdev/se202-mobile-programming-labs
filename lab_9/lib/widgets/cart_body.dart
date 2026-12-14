@@ -20,7 +20,6 @@ class CartBody extends StatelessWidget {
           child: Wrap(spacing: 8, children: [
             for (final p in catalog)
               ActionChip(
-                key: ValueKey('add-${p.id}'),
                 label: Text('${p.name} · ${p.price.toStringAsFixed(0)}'),
                 onPressed: () => onAdd(p),
               ),
@@ -48,6 +47,10 @@ class CartBody extends StatelessWidget {
                       ]),
                     ),
                 ]),
+        ),
+        ListTile(
+          title: const Text('Subtotal'),
+          trailing: Text(lines.subtotal.toStringAsFixed(2)),
         ),
       ]);
 }

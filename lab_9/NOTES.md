@@ -51,3 +51,55 @@ constructors, or move it out of the widgets into something shared like a provide
 _history is a field in the same State as the cart. Hot reload keeps it. Hot restart creates
 everything again, so the history and the cart are lost. They are also lost when the page
 is closed.
+
+## Part 3 - Riverpod
+
+**T2: does `state = state.copyWith(coupon: code)` notify if the code is unchanged?**
+
+Without == and hashCode on CartState: yes. copyWith always creates a new object, and
+without a value equality override two CartStates are only equal if they are the same
+object, so Riverpod sees a "different" state and notifies. My ref.listen printed
+"state changed" twice when I applied SAVE10 twice. With == and hashCode overridden the
+second state equals the first, Riverpod skips the notification and it printed once.
+
+**T3: why does the summary card rebuild less often than in the setState version?**
+
+In the setState version, setState re-runs the whole page build, so the card is rebuilt on
+every change, even a coupon error that changes none of its numbers. In the Riverpod
+version, RiverpodSummary watches only a selected record of the four numbers it displays
+and Riverpod rebuilds it only when that selection changes. In my test an invalid coupon
+did not print "RiverpodSummary rebuilt" but changing a quantity did.
+
+**T4: why is no mounted check needed in the page?**
+
+The cart state lives in the provider container, not in the page, so leaving the page does
+not dispose it and the checkout can finish safely. The page uses ref.listen for the
+snackbar, and a listener belongs to the widget, so it is removed automatically when the
+widget is disposed and can never use a dead context. (ref.mounted would only matter if
+the provider itself was disposed, for example with autoDispose.)
+
+**T5: where does _history live, and what happened with autoDispose?**
+
+_history is a private field of the CartNotifier. canUndoProvider has to watch the state
+as well as the notifier, because the history is a plain field nobody can observe, so it
+would never recompute. With autoDispose, leaving the page and coming back showed an
+empty cart and no history: when no widget listens, the provider's state is discarded, and
+a new notifier (with a new empty _history) is created on the next use. canUndoProvider
+had to be autoDispose as well, otherwise it kept the cart alive.
+
+**Name the places you used ref.read and ref.watch and justify each.**
+
+ref.watch (in build, to display and rebuild): cartProvider.select for lines, couponError,
+status and checkoutError in the page, canUndoProvider, the record select in
+RiverpodSummary; inside canUndoProvider (it must recompute when the state changes).
+ref.read (one-off, no subscription): ref.read(cartProvider.notifier) to get the notifier
+for callbacks, ref.read(cartProvider).orderId inside the listen callback, and
+ref.read(checkoutApiProvider) inside the notifier's checkout method.
+
+**T6: the Riverpod tests**
+
+Both tests use a ProviderContainer, so no widget is built or pumped: the first checks the
+total after two adds and a coupon, the second overrides checkoutApiProvider with a mock
+that fails and checks the status is failure and the lines are kept. The cart logic is
+tested directly, unlike the setState test, where most of the code was about finding
+widgets.
