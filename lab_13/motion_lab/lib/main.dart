@@ -6,6 +6,11 @@ import 'demos/explicit_demo.dart';
 import 'demos/physics_demo.dart';
 import 'demos/staggered_demo.dart';
 import 'demos/staggered_list_demo.dart';
+import 'demos/animated_list_demo.dart';
+import 'demos/hero_demo.dart';
+import 'demos/onboarding_demo.dart';
+import 'demos/precanned_demo.dart';
+import 'demos/shopping_list_demo.dart';
 void main() {
   timeDilation = 5.0;                                          // try 5.0: everything runs 5x slower
   runApp(const MotionLabApp());
@@ -29,11 +34,16 @@ class HomeScreen extends StatelessWidget {
   static final demos = <Demo>[
   Demo('1 · Tween', (_) => const TweenDemo()),
   Demo('2 · Physics', (_) => const PhysicsDemo()),
+  Demo('3 · Pre-canned', (_) => const PrecannedDemo()),
+  Demo('3 · Pre-canned: shared axis', (_) => const OnboardingDemo()),
   Demo('4 · Implicit', (_) => const ImplicitDemo()),
   Demo('5 · Explicit', (_) => const ExplicitDemo()),
+  Demo('8 · Shared element (Hero)', (_) => const HeroDemo()),
   Demo('9 · Staggered', (_) => const StaggeredDemo()),
   Demo('9 · Staggered list', (_) => const StaggeredListDemo()),
-  ];
+  Demo('10 · Animated list', (_) => const AnimatedListDemo()),
+  Demo('10 · Shopping list', (_) => const ShoppingListDemo()),
+];
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Motion Lab')),

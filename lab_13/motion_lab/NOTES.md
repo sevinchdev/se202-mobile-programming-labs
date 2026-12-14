@@ -61,3 +61,29 @@ The missing line is `_controller.dispose()` in `dispose()`.
 - `setState` in a listener rebuilds the whole screen on every frame.
 - `AnimatedBuilder` rebuilds only the small part that changes.
 - The physics demo uses `setState` because the whole body moves with the card.
+
+## Part 4: Hero, Material motion, lists
+
+**1. Two Heroes with the same tag on one screen**
+Error: "There are multiple heroes that share the same tag within a
+subtree." It appears when the navigation starts (when I tap), not when the
+screen is built. Flutter collects the Heroes only at that moment, and it
+needs exactly one per tag to know where to fly.
+
+**2. Why removeItem needs a builder**
+The item is already gone from `_items`, but it must stay visible while it
+animates out. The list has no data to draw it from anymore, so removeItem
+asks me to build the removed item one last time.
+
+**3. FadeThrough vs SharedAxis**
+SharedAxisTransition tells the user two screens are next to each other in
+space (forward and back along an axis). FadeThroughTransition is for
+screens that are not related to each other.
+- SharedAxis in my app: onboarding steps, a checkout flow, settings pages.
+- FadeThrough in my app: bottom navigation tabs (Inbox / Starred).
+
+**Shopping grid (AnimatedGrid)**
+Changed: key type GlobalKey<AnimatedGridState>, AnimatedList -> AnimatedGrid,
+added a gridDelegate with 2 columns, and SizeTransition -> ScaleTransition.
+Grid cells have a fixed size, so a height shrink does not move the other
+cells smoothly. insertItem and removeItem stayed the same.

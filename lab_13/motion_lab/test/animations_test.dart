@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:motion_lab/demos/implicit_demo.dart';
 import 'package:motion_lab/demos/explicit_demo.dart';
 import 'package:motion_lab/demos/staggered_demo.dart';
+import 'package:motion_lab/demos/animated_list_demo.dart';
+import 'package:motion_lab/demos/hero_demo.dart';
 
 void main() {
   testWidgets('box grows during the animation and ends at 220', (tester) async {
@@ -42,5 +44,28 @@ void main() {
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
     expect(tester.getSize(find.byKey(const Key('box'))).width, 200);
+  });
+
+    testWidgets('animated list adds and removes an item', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: AnimatedListDemo()));
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(find.text('Item 4'), findsOneWidget);
+
+    await tester.pumpAndSettle(); // let the insert finish before tapping
+    await tester.tap(find.descendant(
+      of: find.widgetWithText(Card, 'Item 4'),
+      matching: find.byIcon(Icons.delete),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Item 4'), findsNothing);
+  });
+
+  testWidgets('hero demo opens the detail page', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: HeroDemo()));
+    await tester.tap(find.text('Red')); // the first box
+    await tester.pumpAndSettle();
+    expect(find.text('box-0'), findsOneWidget); // detail app bar title
   });
 }

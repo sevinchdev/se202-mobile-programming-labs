@@ -68,7 +68,10 @@ class _ImplicitDemoState extends State<ImplicitDemo> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => setState(() => _big = !_big),               // 3.
+        onPressed: () => setState(() {
+          _big = !_big;
+          _count++;
+        }),
         child: const Icon(Icons.play_arrow),
       ),
     );
